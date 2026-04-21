@@ -1,0 +1,49 @@
+---
+- name: Install code-server
+  shell: curl -fsSL https://code-server.dev/install.sh | sh
+  args:
+    creates: /usr/bin/code-server
+
+- name: Create config directory
+  file:
+    path: /root/.config/code-server
+    state: directory
+    mode: '0755'
+
+- name: Deploy config
+  copy:
+    dest: /root/.config/code-server/config.yaml
+    content: |
+      bind-addr: 127.0.0.1:8080
+      auth: password
+      password: {{ code_server_password }}
+      cert: false
+    mode: '0600'
+
+- name: Enable and start code-server
+  systemd:
+    name: code-server@root
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Open code-server port
+  firewalld:
+    port: "8080/tcp"
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Add code-server to Caddyfile
+  blockinfile:
+    path: /etc/caddy/Caddyfile
+    block: |
+      :8082 {
+          reverse_proxy 127.0.0.1:8080
+      }
+    marker: "# {mark} code-server block"
+
+- name: Restart Caddy
+  service:
+    name: caddy
+    state: restarted

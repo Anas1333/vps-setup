@@ -1,0 +1,16 @@
+---
+- name: VPS Dev Server Setup
+  hosts: vps
+  become: true
+  vars_files:
+    - vars/main.yml
+
+  roles:
+    - common
+    - mariadb
+    - php
+    - nodejs
+    - caddy
+    - phpmyadmin
+    - code_server
+

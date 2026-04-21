@@ -1,0 +1,39 @@
+---
+- name: Install Remi repo
+  dnf:
+    name: "https://rpms.remirepo.net/enterprise/remi-release-10.rpm"
+    state: present
+    disable_gpg_check: true
+
+- name: Enable PHP 8.2 module
+  command: dnf module enable php:remi-8.2 -y
+
+- name: Install PHP and extensions
+  dnf:
+    name:
+      - php
+      - php-cli
+      - php-fpm
+      - php-mysqlnd
+      - php-xml
+      - php-mbstring
+      - php-curl
+      - php-zip
+      - php-bcmath
+      - php-json
+      - php-intl
+      - php-gd
+      - php-opcache
+    state: present
+
+- name: Start and enable PHP-FPM
+  service:
+    name: php-fpm
+    state: started
+    enabled: true
+
+- name: Install Composer
+  shell: |
+    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+  args:
+    creates: /usr/local/bin/composer

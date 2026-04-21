@@ -1,0 +1,32 @@
+---
+- name: Install dnf-command copr
+  dnf:
+    name: 'dnf-command(copr)'
+    state: present
+
+- name: Enable Caddy COPR repo
+  shell: dnf copr enable @caddy/caddy -y
+  args:
+    creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:group_caddy:caddy.repo
+
+- name: Install Caddy
+  dnf:
+    name: caddy
+    state: present
+
+- name: Start and enable Caddy
+  service:
+    name: caddy
+    state: started
+    enabled: true
+
+- name: Allow caddy to use PHP-FPM socket
+  lineinfile:
+    path: /etc/php-fpm.d/www.conf
+    regexp: '^listen.acl_users'
+    line: 'listen.acl_users = apache,nginx,caddy'
+
+- name: Restart PHP-FPM
+  service:
+    name: php-fpm
+    state: restarted

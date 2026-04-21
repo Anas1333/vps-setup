@@ -1,0 +1,65 @@
+---
+- name: Create phpMyAdmin directory
+  file:
+    path: /var/www/phpmyadmin
+    state: directory
+    owner: caddy
+    group: caddy
+    mode: '0755'
+
+- name: Download phpMyAdmin
+  get_url:
+    url: "https://www.phpmyadmin.net/downloads/phpMyAdmin-latest-all-languages.tar.gz"
+    dest: /tmp/phpmyadmin.tar.gz
+
+- name: Extract phpMyAdmin
+  unarchive:
+    src: /tmp/phpmyadmin.tar.gz
+    dest: /tmp/
+    remote_src: true
+
+- name: Find extracted directory
+  find:
+    paths: /tmp
+    patterns: "phpMyAdmin-*"
+    file_type: directory
+  register: pma_dir
+
+- name: Move to web root
+  shell: mv /var/www/phpmyadmin/phpMyAdmin-*/* /var/www/phpmyadmin/ && rm -rf /var/www/phpmyadmin/phpMyAdmin-*/
+  args:
+    creates: /var/www/phpmyadmin/index.php
+
+- name: Copy config file
+  copy:
+    src: /var/www/phpmyadmin/config.sample.inc.php
+    dest: /var/www/phpmyadmin/config.inc.php
+    remote_src: true
+
+- name: Fix permissions
+  file:
+    path: /var/www/phpmyadmin
+    owner: caddy
+    group: caddy
+    recurse: true
+    mode: '0755'
+
+- name: Deploy Caddyfile
+  template:
+    src: Caddyfile.j2
+    dest: /etc/caddy/Caddyfile
+    owner: caddy
+    group: caddy
+    mode: '0644'
+
+- name: Restart Caddy
+  service:
+    name: caddy
+    state: restarted
+
+- name: Open phpMyAdmin port
+  firewalld:
+    port: "8081/tcp"
+    permanent: true
+    state: enabled
+    immediate: true

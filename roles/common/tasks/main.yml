@@ -1,0 +1,44 @@
+---
+- name: Update all packages
+  dnf:
+    name: "*"
+    state: latest
+
+- name: Install required Ansible collections
+  command: "{{ item }}"
+  loop:
+    - ansible-galaxy collection install ansible.posix
+    - ansible-galaxy collection install community.mysql
+  run_once: true
+
+- name: Install common tools
+  dnf:
+    name:
+      - git
+      - curl
+      - wget
+      - unzip
+      - tar
+      - firewalld
+      - policycoreutils-python-utils
+    state: present
+
+- name: Start and enable firewalld
+  service:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Open HTTP
+  firewalld:
+    service: http
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: Open HTTPS
+  firewalld:
+    service: https
+    permanent: true
+    state: enabled
+    immediate: true

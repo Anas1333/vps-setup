@@ -1,0 +1,11 @@
+---
+- name: Add NodeSource repo
+  shell: |
+    curl -fsSL https://rpm.nodesource.com/setup_20.x | bash -
+  args:
+    creates: /etc/yum.repos.d/nodesource*.repo
+
+- name: Install Node.js
+  dnf:
+    name: nodejs
+    state: present

@@ -1,0 +1,6 @@
+:8081 {
+    root * /var/www/phpmyadmin
+    php_fastcgi unix//run/php-fpm/www.sock
+    file_server
+    encode gzip
+}
